@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KitWizard AI - Sample Library Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e1e;
+            color: #ffffff;
+            overflow: hidden;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: #252525;
+            border-bottom: 1px solid #333;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .version {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .ai-status {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #00ff00;
+        }
+        
+        .ai-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00ff00;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Search Bar */
+        .search-container {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            max-width: 700px;
+        }
+        
+        .search-bar {
+            flex: 1;
+            padding: 10px 15px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .search-bar:focus {
+            border-color: #6a5acd;
+        }
+        
+        .search-bar::placeholder {
+            color: #888;
+        }
+        
+        .search-btn {
+            padding: 10px 20px;
+            background: #6a5acd;
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .search-btn:hover {
+            background: #7a6add;
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Left Panel - Tabs */
+        .left-panel {
+            flex: 0 0 55%;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #333;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #252525;
+            border-bottom: 1px solid #333;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: transparent;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab:hover {
+            color: #aaa;
+            background: #2a2a2a;
+        }
+        
+        .tab.active {
+            color: #fff;
+            border-bottom-color: #6a5acd;
+        }
+        
+        .tab-content {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .tab-panel.active {
+            display: flex;
+        }
+        
+        /* Browse Panel */
+        .folder-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #252525;
+            border-bottom: 1px solid #333;
+        }
+        
+        .folder-btn {
+            padding: 8px 15px;
+            background: #4a4a4a;
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+        
+        .folder-btn:hover {
+            background: #5a5a5a;
+        }
+        
+        .folder-path {
+            font-size: 12px;
+            color: #888;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        /* Sample List */
+        .sample-list {
+            flex: 1;
+            overflow-y: auto;
+            background: #1e1e1e;
+        }
+        
+        .sample-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #2a2a2a;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        
+        .sample-item:hover {
+            background: #2a2a3a;
+        }
+        
+        .sample-item.selected {
+            background: #4a4a6a;
+        }
+        
+        .sample-icon {
+            font-size: 18px;
+            margin-right: 10px;
+        }
+        
+        .sample-name {
+            flex: 1;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .sample-duration {
+            font-size: 12px;
+            color: #888;
+            margin-left: 10px;
+        }
+        
+        .sample-tags {
+            font-size: 11px;
+            color: #6a5acd;
+            margin-left: 10px;
+        }
+        
+        /* Right Panel - Preview */
+        .right-panel {
+            flex: 0 0 45%;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            background: #1a1a1a;
+        }
+        
+        .preview-section {
+            background: #252525;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .preview-title {
+            font-size: 14px;
+            color: #fff;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .waveform {
+            height: 100px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .waveform-bars {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 80px;
+        }
+        
+        .waveform-bar {
+            width: 3px;
+            background: linear-gradient(to top, #6a5acd, #9a8add);
+            border-radius: 2px;
+            transition: height 0.1s;
+        }
+        
+        .playback-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .play-btn {
+            background: #2d5a2d;
+        }
+        
+        .play-btn:hover {
+            background: #3d6a3d;
+        }
+        
+        .stop-btn {
+            background: #5a2d2d;
+        }
+        
+        .stop-btn:hover {
+            background: #6a3d3d;
+        }
+        
+        /* Sample Info */
+        .sample-info-section {
+            background: #252525;
+            border-radius: 8px;
+            padding: 15px;
+            flex: 1;
+        }
+        
+        .info-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .info-label {
+            width: 80px;
+            color: #888;
+            font-size: 13px;
+        }
+        
+        .info-value {
+            flex: 1;
+            color: #fff;
+            font-size: 13px;
+        }
+        
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .tag {
+            padding: 4px 10px;
+            background: #3a3a5a;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        /* Bottom Actions */
+        .action-bar {
+            display: flex;
+            gap: 15px;
+            padding: 15px 20px;
+            background: #252525;
+            border-top: 1px solid #333;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .load-btn { background: #3a5a3a; }
+        .combine-btn { background: #3a3a5a; }
+        .chop-btn { background: #5a3a3a; }
+        .save-btn { background: #3a3a3a; }
+        
+        /* AI Panel Content */
+        .ai-content {
+            padding: 20px;
+            color: #888;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .ai-content strong {
+            color: #6a5acd;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        /* File Input Hidden */
+        #folderInput {
+            display: none;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Playing Animation */
+        .playing .waveform-bar {
+            animation: wave 0.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes wave {
+            0% { height: 20%; }
+            100% { height: 80%; }
+        }
+        
+        .playing .waveform-bar:nth-child(2n) { animation-delay: 0.1s; }
+        .playing .waveform-bar:nth-child(3n) { animation-delay: 0.2s; }
+        .playing .waveform-bar:nth-child(5n) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <div class="logo">🎵 KitWizard AI</div>
+                <div class="version">v1.0.0</div>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-bar" id="searchBar" placeholder="Search samples with AI... (e.g., 'dark trap drums 120bpm')">
+                <button class="search-btn" onclick="performSearch()">🔍 AI Search</button>
+            </div>
+            <div class="ai-status">
+                <div class="ai-dot"></div>
+                <span id="aiStatus">AI: Ready</span>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel -->
+            <div class="left-panel">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('browse')">Browse</button>
+                    <button class="tab" onclick="switchTab('ai')">AI Suggestions</button>
+                    <button class="tab" onclick="switchTab('recent')">Recent</button>
+                    <button class="tab" onclick="switchTab('favorites')">Favorites</button>
+                </div>
+                
+                <div class="tab-content">
+                    <!-- Browse Tab -->
+                    <div class="tab-panel active" id="browse-panel">
+                        <div class="folder-section">
+                            <button class="folder-btn" onclick="selectFolder()">📁 Select Folder</button>
+                            <span class="folder-path" id="folderPath">No folder selected</span>
+                        </div>
+                        <div class="sample-list" id="sampleList">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📂</div>
+                                <div>Select a folder to browse samples</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- AI Suggestions Tab -->
+                    <div class="tab-panel" id="ai-panel">
+                        <div class="ai-content">
+                            <strong>AI Suggestions</strong><br><br>
+                            <div id="aiSuggestions">
+                                Search for samples using natural language queries like:<br><br>
+                                • "dark trap drums 120bpm"<br>
+                                • "lo-fi hip hop loop"<br>
+                                • "808 bass one shot"<br>
+                                • "bright synth pad"<br><br>
+                                The AI will analyze your query and find matching samples from your library.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Tab -->
+                    <div class="tab-panel" id="recent-panel">
+                        <div class="ai-content">
+                            <strong>Recent Files</strong><br><br>
+                            <div id="recentFiles">
+                                No recent files yet. Browse and select samples to see them here.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Favorites Tab -->
+                    <div class="tab-panel" id="favorites-panel">
+                        <div class="ai-content">
+                            <strong>Favorites</strong><br><br>
+                            <div id="favoritesList">
+                                No favorites yet. Star samples to add them to favorites.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <div class="preview-section">
+                    <div class="preview-title">Sample Preview</div>
+                    <div class="waveform" id="waveform">
+                        <div class="waveform-bars" id="waveformBars">
+                            <!-- Waveform bars generated by JS -->
+                        </div>
+                    </div>
+                    <div class="playback-controls">
+                        <button class="control-btn play-btn" onclick="playSample()">▶ Play</button>
+                        <button class="control-btn stop-btn" onclick="stopPlayback()">■ Stop</button>
+                    </div>
+                </div>
+                
+                <div class="sample-info-section">
+                    <div class="preview-title">Sample Info</div>
+                    <div class="info-row">
+                        <span class="info-label">Name:</span>
+                        <span class="info-value" id="sampleName">No sample selected</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Duration:</span>
+                        <span class="info-value" id="sampleDuration">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Format:</span>
+                        <span class="info-value" id="sampleFormat">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Size:</span>
+                        <span class="info-value" id="sampleSize">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Tags:</span>
+                    </div>
+                    <div class="tags-container" id="sampleTags">
+                        <span class="tag">None</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <button class="action-btn load-btn" onclick="loadToTrack()">📤 Load to Track</button>
+            <button class="action-btn combine-btn" onclick="combineSelected()">🔗 Combine Selected</button>
+            <button class="action-btn chop-btn" onclick="chopSample()">✂️ Chop</button>
+            <button class="action-btn save-btn" onclick="savePreset()">💾 Save Preset</button>
+        </div>
+    </div>
+    
+    <input type="file" id="folderInput" webkitdirectory directory multiple>
+    
+    <script>
+        // Demo sample data (simulated)
+        const demoSamples = [
+            { name: "trap_kick_heavy_01.wav", duration: "0:02", format: "WAV", size: "234 KB", tags: ["kick", "trap", "heavy"] },
+            { name: "snare_clap_dirty_02.wav", duration: "0:03", format: "WAV", size: "312 KB", tags: ["snare", "clap", "dirty"] },
+            { name: "hihat_closed_ crisp.wav", duration: "0:01", format: "WAV", size: "89 KB", tags: ["hihat", "closed", "crisp"] },
+            { name: "808_sub_bass_deep.wav", duration: "0:04", format: "WAV", size: "456 KB", tags: ["808", "bass", "deep"] },
+            { name: "loop_dark_arp_120bpm.wav", duration: "0:08", format: "WAV", size: "890 KB", tags: ["loop", "dark", "arp", "120bpm"] },
+            { name: "synth_lead_bright.wav", duration: "0:06", format: "WAV", size: "678 KB", tags: ["synth", "lead", "bright"] },
+            { name: "pad_dreamy_ambient.wav", duration: "0:12", format: "WAV", size: "1.2 MB", tags: ["pad", "dreamy", "ambient"] },
+            { name: "vocal_chop_hollow.wav", duration: "0:02", format: "WAV", size: "234 KB", tags: ["vocal", "chop", "hollow"] },
+            { name: "percussion_rattle.wav", duration: "0:01", format: "WAV", size: "156 KB", tags: ["percussion", "rattle"] },
+            { name: "fx_riser_long.wav", duration: "0:10", format: "WAV", size: "1.1 MB", tags: ["fx", "riser", "long"] },
+            { name: "clap_layered_01.wav", duration: "0:02", format: "WAV", size: "189 KB", tags: ["clap", "layered"] },
+            { name: "kick_punchy_808.wav", duration: "0:02", format: "WAV", size: "267 KB", tags: ["kick", "punchy", "808"] },
+            { name: "snare_tight_rim.wav", duration: "0:01", format: "WAV", size: "145 KB", tags: ["snare", "tight", "rim"] },
+            { name: "hat_open_metal.wav", duration: "0:03", format: "WAV", size: "234 KB", tags: ["hat", "open", "metal"] },
+            { name: "bass_wobble_heavy.wav", duration: "0:04", format: "WAV", size: "512 KB", tags: ["bass", "wobble", "heavy"] }
+        ];
+        
+        let currentSamples = [...demoSamples];
+        let selectedSample = null;
+        let isPlaying = false;
+        
+        // Initialize waveform
+        function initWaveform() {
+            const container = document.getElementById('waveformBars');
+            for (let i = 0; i < 40; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'waveform-bar';
+                bar.style.height = Math.random() * 60 + 20 + '%';
+                container.appendChild(bar);
+            }
+        }
+        
+        initWaveform();
+        
+        // Render sample list
+        function renderSampleList(samples) {
+            const container = document.getElementById('sampleList');
+            
+            if (samples.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <div>No samples found</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = samples.map((sample, index) => `
+                <div class="sample-item" onclick="selectSample(${index})" ondblclick="playSample()">
+                    <span class="sample-icon">🎵</span>
+                    <span class="sample-name">${sample.name}</span>
+                    <span class="sample-duration">${sample.duration}</span>
+                    <span class="sample-tags">${sample.tags.slice(0, 2).map(t => '#' + t).join(' ')}</span>
+                </div>
+            `).join('');
+        }
+        
+        // Initial render
+        renderSampleList(currentSamples);
+        
+        // Select folder
+        function selectFolder() {
+            document.getElementById('folderInput').click();
+        }
+        
+        document.getElementById('folderInput').addEventListener('change', function(e) {
+            if (this.files.length > 0) {
+                const folderPath = this.files[0].webkitRelativePath.split('/')[0];
+                document.getElementById('folderPath').textContent = 'D:\\MY AUDIO WORK\\' + folderPath;
+                
+                // Show demo samples (in real app, would scan actual folder)
+                currentSamples = [...demoSamples];
+                renderSampleList(currentSamples);
+                
+                updateAIStatus('Loaded ' + currentSamples.length + ' samples', '#00ff00');
+            }
+        });
+        
+        // Select sample
+        function selectSample(index) {
+            selectedSample = currentSamples[index];
+            
+            // Update UI
+            document.querySelectorAll('.sample-item').forEach((el, i) => {
+                el.classList.toggle('selected', i === index);
+            });
+            
+            document.getElementById('sampleName').textContent = selectedSample.name;
+            document.getElementById('sampleDuration').textContent = selectedSample.duration;
+            document.getElementById('sampleFormat').textContent = selectedSample.format;
+            document.getElementById('sampleSize').textContent = selectedSample.size;
+            
+            // Update tags
+            const tagsContainer = document.getElementById('sampleTags');
+            tagsContainer.innerHTML = selectedSample.tags.map(tag => 
+                `<span class="tag">#${tag}</span>`
+            ).join('');
+            
+            updateAIStatus('Selected: ' + selectedSample.name, '#ffffff');
+        }
+        
+        // Play sample
+        function playSample() {
+            if (!selectedSample) {
+                updateAIStatus('No sample selected', '#ff6666');
+                return;
+            }
+            
+            isPlaying = true;
+            document.getElementById('waveform').classList.add('playing');
+            document.querySelector('.play-btn').textContent = '⏸ Pause';
+            updateAIStatus('Playing: ' + selectedSample.name, '#00ff00');
+        }
+        
+        // Stop playback
+        function stopPlayback() {
+            isPlaying = false;
+            document.getElementById('waveform').classList.remove('playing');
+            document.querySelector('.play-btn').textContent = '▶ Play';
+            updateAIStatus('AI: Ready', '#00ff00');
+        }
+        
+        // Perform AI search
+        function performSearch() {
+            const query = document.getElementById('searchBar').value.toLowerCase();
+            
+            if (!query) {
+                updateAIStatus('Please enter a search query', '#ffaa00');
+                return;
+            }
+            
+            updateAIStatus('AI: Searching...', '#ffaa00');
+            
+            // Simulate AI search (keyword matching)
+            setTimeout(() => {
+                const results = demoSamples.filter(sample => {
+                    const searchStr = sample.name.toLowerCase() + ' ' + sample.tags.join(' ');
+                    return searchStr.includes(query) || query.split(' ').some(term => searchStr.includes(term));
+                });
+                
+                currentSamples = results;
+                renderSampleList(currentSamples);
+                
+                updateAIStatus('AI: Found ' + results.length + ' samples', '#00ff00');
+                
+                // Update AI panel
+                document.getElementById('aiSuggestions').innerHTML = `
+                    <strong>Search: "${query}"</strong><br><br>
+                    Found ${results.length} matching samples.<br><br>
+                    ${results.length > 0 ? 'Click on a sample to preview it.' : 'Try different keywords like "kick", "snare", "808", "loop", etc.'}
+                `;
+                
+                switchTab('ai');
+            }, 500);
+        }
+        
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            
+            document.querySelector(`.tab:nth-child(${['browse','ai','recent','favorites'].indexOf(tabName) + 1})`).classList.add('active');
+            document.getElementById(tabName + '-panel').classList.add('active');
+        }
+        
+        // Update AI status
+        function updateAIStatus(text, color) {
+            const status = document.getElementById('aiStatus');
+            status.textContent = text;
+            status.style.color = color;
+        }
+        
+        // Action buttons
+        function loadToTrack() {
+            if (selectedSample) {
+                updateAIStatus('Load: ' + selectedSample.name + ' → DAW', '#00ff00');
+            } else {
+                updateAIStatus('No sample selected', '#ff6666');
+            }
+        }
+        
+        function combineSelected() {
+            updateAIStatus('Combine: Feature coming soon', '#ffaa00');
+        }
+        
+        function chopSample() {
+            if (selectedSample) {
+                updateAIStatus('Chop: ' + selectedSample.name + ' sliced!', '#00ff00');
+            } else {
+                updateAIStatus('No sample selected', '#ff6666');
+            }
+        }
+        
+        function savePreset() {
+            updateAIStatus('Preset saved! ⭐', '#00ff00');
+            
+            // Add to favorites
+            if (selectedSample) {
+                document.getElementById('favoritesList').innerHTML = `
+                    <strong>Favorites</strong><br><br>
+                    ⭐ ${selectedSample.name}<br>
+                    <span style="color: #888">Added just now</span>
+                `;
+            }
+        }
+        
+        // Search on Enter
+        document.getElementById('searchBar').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+    </script>
+</body>
+</html>

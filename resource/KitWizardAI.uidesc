@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vstgui-ui-description version="1">
+	<fonts>
+	</fonts>
+	<colors>
+		<color name="HeaderBg" rgba="#1a1a2e"/>
+		<color name="PanelBg" rgba="#16213e"/>
+		<color name="Accent" rgba="#0f3460"/>
+		<color name="Highlight" rgba="#e94560"/>
+	</colors>
+	<bitmaps>
+	</bitmaps>
+</vstgui-ui-description>

@@ -1,0 +1,9 @@
+build/
+build_test/
+cmake_out.txt
+vst3sdk/
+*.obj
+*.lib
+*.exe
+*.vst3
+*.pdb
